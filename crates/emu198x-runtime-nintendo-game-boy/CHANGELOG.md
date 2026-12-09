@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- First release under the `emu198x-runtime-nintendo-game-boy` name. Until now the crate was
+  `runtime-nintendo-game-boy`, versioned with the Emu198x suite and unpublished.
+
 ## [0.2.0](https://github.com/emu198x/emu198x/releases/tag/runtime-nintendo-game-boy-v0.2.0) - 2026-06-04
 
 ### Other

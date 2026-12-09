@@ -3,8 +3,8 @@
 
 mod common;
 
+use emu198x_runtime_nintendo_game_boy::{GameBoyRuntime, Model};
 use emu198x_shell::{MachineCore, MediaImage, MediaKind, MediaSet};
-use runtime_nintendo_game_boy::{GameBoyRuntime, Model};
 
 use common::loop_rom;
 

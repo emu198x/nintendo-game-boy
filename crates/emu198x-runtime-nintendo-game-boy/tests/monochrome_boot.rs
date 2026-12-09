@@ -1,7 +1,7 @@
 //! Optional firmware must reach the real machine, not just its catalogue.
 mod common;
+use emu198x_runtime_nintendo_game_boy::{GameBoyRuntime, Model};
 use emu198x_shell::{FirmwareImage, FirmwareSet, MachineCore, MediaImage, MediaKind, MediaSet};
-use runtime_nintendo_game_boy::{GameBoyRuntime, Model};
 
 fn boot() -> Vec<u8> {
     let mut bytes = vec![0; 256];

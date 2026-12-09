@@ -3,7 +3,7 @@
 //! Concrete DMG, Pocket, SGB/SGB2, CGB and Advance-in-CGB-mode owners.
 //! DMG0 is a boot-ROM revision. SGB execution remains partial (#326).
 
-use common_nintendo_game_boy::BootProfile;
+use emu198x_common_nintendo_game_boy::BootProfile;
 use emu198x_shell::{
     CapabilitySet, ClockDesc, ClockRate, Family, FirmwareRequirement, FirmwareSource, MachineId,
     MachineProfile, MediaKind, MediaSlot, ProfileId, Region, WritebackPolicy, known_capability,
@@ -79,19 +79,19 @@ impl Model {
         match self {
             Self::Dmg0 => Some((
                 DMG0_BOOT_ROM_ID,
-                common_nintendo_game_boy::MONO_BOOT_ROM_SIZE,
+                emu198x_common_nintendo_game_boy::MONO_BOOT_ROM_SIZE,
             )),
             Self::Dmg => Some((
                 DMG_BOOT_ROM_ID,
-                common_nintendo_game_boy::MONO_BOOT_ROM_SIZE,
+                emu198x_common_nintendo_game_boy::MONO_BOOT_ROM_SIZE,
             )),
             Self::Mgb => Some((
                 MGB_BOOT_ROM_ID,
-                common_nintendo_game_boy::MONO_BOOT_ROM_SIZE,
+                emu198x_common_nintendo_game_boy::MONO_BOOT_ROM_SIZE,
             )),
             Self::Cgb | Self::Agb => Some((
                 CGB_BOOT_ROM_ID,
-                common_nintendo_game_boy::cgb::CGB_BOOT_ROM_SIZE,
+                emu198x_common_nintendo_game_boy::cgb::CGB_BOOT_ROM_SIZE,
             )),
             Self::Sgb | Self::Sgb2 => None,
         }
@@ -120,7 +120,7 @@ impl Model {
     /// Existing host budget in machine cycles; chip timing is unchanged.
     #[must_use]
     pub const fn frame_ticks(self) -> u64 {
-        common_nintendo_game_boy::MCYCLES_PER_FRAME as u64
+        emu198x_common_nintendo_game_boy::MCYCLES_PER_FRAME as u64
     }
 
     /// Stable model identifier.
@@ -234,7 +234,7 @@ pub fn profile_for(model: Model) -> MachineProfile {
         // these timestamps as master ticks makes generic hosts run 4x fast.
         clock: ClockDesc::new(
             "m-cycle",
-            ClockRate::from_ratio(common_nintendo_game_boy::DMG_MASTER_HZ.into(), 4),
+            ClockRate::from_ratio(emu198x_common_nintendo_game_boy::DMG_MASTER_HZ.into(), 4),
         ),
         firmware: model.boot_firmware().map_or_else(Vec::new, |(id, size)| {
             vec![FirmwareRequirement::new(

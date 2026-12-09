@@ -1,5 +1,5 @@
 //! Fixed physical construction and native Game Boy field boundaries.
-use machine_nintendo_game_boy_color::{BootProfile, GameBoy};
+use emu198x_machine_nintendo_game_boy_color::{BootProfile, GameBoy};
 fn rom() -> Vec<u8> {
     std::fs::read(
         std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))

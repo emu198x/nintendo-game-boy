@@ -2,9 +2,9 @@
 
 mod common;
 
-use common_nintendo_game_boy::MCYCLES_PER_FRAME;
+use emu198x_common_nintendo_game_boy::MCYCLES_PER_FRAME;
+use emu198x_runtime_nintendo_game_boy::{GameBoyRuntime, Model};
 use emu198x_shell::{HostIo, MachineCore, MachineError, MachineTime};
-use runtime_nintendo_game_boy::{GameBoyRuntime, Model};
 
 use common::{loop_rom, null_host_buffers};
 use emu198x_shell::{MediaImage, MediaKind, MediaSet};

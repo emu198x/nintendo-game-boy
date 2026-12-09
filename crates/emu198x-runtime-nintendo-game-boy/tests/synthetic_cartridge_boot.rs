@@ -17,8 +17,8 @@ mod common;
 
 use std::path::PathBuf;
 
+use emu198x_runtime_nintendo_game_boy::{GameBoyRuntime, Model};
 use emu198x_shell::{HostIo, MachineCore, MachineTime, MediaImage, MediaKind, MediaSet};
-use runtime_nintendo_game_boy::{GameBoyRuntime, Model};
 
 use common::null_host_buffers;
 

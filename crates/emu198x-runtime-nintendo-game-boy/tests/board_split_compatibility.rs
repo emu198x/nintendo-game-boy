@@ -1,9 +1,9 @@
 //! Complete pre-split v4 machine and host-output continuation.
+use emu198x_runtime_nintendo_game_boy::{GameBoyRuntime, Model};
 use emu198x_shell::{
     AudioPacket, AudioSink, CapturedFrame, FramePacket, FrameSink, HostIo, MachineCore,
     MachineError, NullTraceSink, StopReason,
 };
-use runtime_nintendo_game_boy::{GameBoyRuntime, Model};
 #[derive(Default)]
 struct Frames(Vec<CapturedFrame>);
 impl FrameSink for Frames {

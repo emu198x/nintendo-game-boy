@@ -5,11 +5,11 @@
 
 mod common;
 
+use emu198x_runtime_nintendo_game_boy::{CGB_BOOT_ROM_ID, GameBoyRuntime, Model};
 use emu198x_shell::{
     FirmwareImage, FirmwareSet, FramePacket, FrameSink, HostIo, MachineCore, MachineError,
     MachineTime, MediaImage, MediaKind, MediaSet, NullAudioSink, NullTraceSink, PixelFormat,
 };
-use runtime_nintendo_game_boy::{CGB_BOOT_ROM_ID, GameBoyRuntime, Model};
 
 /// `LD A,1 / LDH ($4D),A / STOP / JR -2` on a CGB-only cartridge.
 fn speed_switch_rom() -> Vec<u8> {

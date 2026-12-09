@@ -10,7 +10,7 @@
 
 use std::path::PathBuf;
 
-use machine_nintendo_game_boy::GameBoy;
+use emu198x_machine_nintendo_game_boy::GameBoy;
 
 /// The darkest shade the DMG can show.
 const DARKEST: u8 = 3;

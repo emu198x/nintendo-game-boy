@@ -7,7 +7,7 @@
 //! treated as a button press on the joypad.
 
 use crate::machine::GameBoyMachine as GameBoy;
-use common_nintendo_game_boy::JoypadButton;
+use emu198x_common_nintendo_game_boy::JoypadButton;
 use emu198x_shell::InputEvent;
 
 /// Apply one host input event to the machine: either a recognised
@@ -48,7 +48,7 @@ fn button_from_name(name: &str) -> Option<JoypadButton> {
 #[cfg(test)]
 mod tests {
     use super::button_from_name;
-    use common_nintendo_game_boy::JoypadButton;
+    use emu198x_common_nintendo_game_boy::JoypadButton;
 
     /// Spec invariant: every DMG joypad button has a name lookup.
     /// One assert per arm catches a regression where a rename or a

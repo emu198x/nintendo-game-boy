@@ -17,12 +17,12 @@
 
 use std::path::{Path, PathBuf};
 
-use common_nintendo_game_boy::MemoryBus;
+use emu198x_common_nintendo_game_boy::MemoryBus;
+use emu198x_runtime_nintendo_game_boy::{GameBoyRuntime, Model};
 use emu198x_shell::{
     HostIo, MachineCore, MachineTime, MediaImage, MediaKind, MediaSet, NullAudioSink,
     NullFrameSink, NullTraceSink, StopReason,
 };
-use runtime_nintendo_game_boy::{GameBoyRuntime, Model};
 
 const MAX_SERIAL_TEST_FRAMES: u32 = 1_200;
 // The successful reference OAM aggregate exceeds 1,200 frames including boot.
@@ -183,7 +183,7 @@ fn run_until_blargg_verdict(
 
     for frame in 1..=max_frames {
         let target = MachineTime::new(
-            runtime.time().get() + u64::from(common_nintendo_game_boy::MCYCLES_PER_FRAME),
+            runtime.time().get() + u64::from(emu198x_common_nintendo_game_boy::MCYCLES_PER_FRAME),
         );
         let mut host = HostIo {
             input_events: &[],
@@ -239,7 +239,7 @@ fn run_until_mooneye_verdict(
 
     for frame in 1..=max_frames {
         let target = MachineTime::new(
-            runtime.time().get() + u64::from(common_nintendo_game_boy::MCYCLES_PER_FRAME),
+            runtime.time().get() + u64::from(emu198x_common_nintendo_game_boy::MCYCLES_PER_FRAME),
         );
         let mut host = HostIo {
             input_events: &[],
@@ -538,7 +538,7 @@ fn dmg_acid2_renders_non_trivial_frame() -> Result<(), Box<dyn std::error::Error
 
     for _ in 0..DMG_ACID2_FRAMES {
         let target = MachineTime::new(
-            runtime.time().get() + u64::from(common_nintendo_game_boy::MCYCLES_PER_FRAME),
+            runtime.time().get() + u64::from(emu198x_common_nintendo_game_boy::MCYCLES_PER_FRAME),
         );
         let mut host = HostIo {
             input_events: &[],
@@ -687,7 +687,7 @@ fn run_interrupt_time(model: Model) -> Result<BlarggRunResult, Box<dyn std::erro
     let mut trace_sink = NullTraceSink;
     for frame in 1..=MAX_SERIAL_TEST_FRAMES {
         let target = MachineTime::new(
-            runtime.time().get() + u64::from(common_nintendo_game_boy::MCYCLES_PER_FRAME),
+            runtime.time().get() + u64::from(emu198x_common_nintendo_game_boy::MCYCLES_PER_FRAME),
         );
         let mut host = HostIo {
             input_events: &[],

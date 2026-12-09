@@ -1,14 +1,14 @@
 //! Family-owned selection of fixed Game Boy execution boards.
-use common_nintendo_game_boy::{
+use emu198x_common_nintendo_game_boy::{
     ApuChannel, AudioControls, BootProfile, Cartridge, CartridgeHeader, GameBoyHardware,
     GameBoyState, JoypadButton, MemoryBus, Sm83,
 };
-use machine_nintendo_game_boy::GameBoy as Dmg;
-use machine_nintendo_game_boy_advance::GameBoy as Agb;
-use machine_nintendo_game_boy_color::GameBoy as Cgb;
-use machine_nintendo_game_boy_pocket::GameBoy as Mgb;
-use machine_nintendo_super_game_boy::GameBoy as Sgb;
-use machine_nintendo_super_game_boy_2::GameBoy as Sgb2;
+use emu198x_machine_nintendo_game_boy::GameBoy as Dmg;
+use emu198x_machine_nintendo_game_boy_advance::GameBoy as Agb;
+use emu198x_machine_nintendo_game_boy_color::GameBoy as Cgb;
+use emu198x_machine_nintendo_game_boy_pocket::GameBoy as Mgb;
+use emu198x_machine_nintendo_super_game_boy::GameBoy as Sgb;
+use emu198x_machine_nintendo_super_game_boy_2::GameBoy as Sgb2;
 use serde::Serialize;
 /// Concrete physical owners served by one family runtime.
 #[derive(Clone)]

@@ -1,7 +1,7 @@
 //! Saved profile IDs bind opaque legacy state to its physical owner.
-use common_nintendo_game_boy::GameBoyHardware;
+use emu198x_common_nintendo_game_boy::GameBoyHardware;
+use emu198x_runtime_nintendo_game_boy::{GameBoyRuntime, Model};
 use emu198x_shell::MachineCore;
-use runtime_nintendo_game_boy::{GameBoyRuntime, Model};
 fn fixture(model: Model) -> Vec<u8> {
     std::fs::read(
         std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(format!(

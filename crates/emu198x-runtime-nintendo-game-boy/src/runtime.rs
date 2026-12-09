@@ -1,8 +1,8 @@
 //! `MachineCore` wrapper for the Game Boy family.
 
 use crate::machine::GameBoyMachine as GameBoy;
-use common_nintendo_game_boy::{ApuChannel, AudioControls};
-use common_nintendo_game_boy::{DMG_GREYSCALE_RGBA, SCREEN_HEIGHT, SCREEN_WIDTH};
+use emu198x_common_nintendo_game_boy::{ApuChannel, AudioControls};
+use emu198x_common_nintendo_game_boy::{DMG_GREYSCALE_RGBA, SCREEN_HEIGHT, SCREEN_WIDTH};
 use emu198x_shell::{
     AudioPacket, CapabilitySet, ControlCommand, FirmwareSet, FramePacket, HostIo, MachineCore,
     MachineError, MachineProfile, MachineTime, MediaKind, MediaSet, PixelFormat, ResetKind,

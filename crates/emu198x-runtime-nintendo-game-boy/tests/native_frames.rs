@@ -1,10 +1,10 @@
 //! A safety timeout is elapsed machine time, never a completed LCD frame.
 mod common;
+use emu198x_runtime_nintendo_game_boy::{GameBoyRuntime, Model};
 use emu198x_shell::{
     AudioPacket, AudioSink, FramePacket, FrameSink, HostIo, MachineCore, MachineError, MediaImage,
     MediaKind, MediaSet, NullTraceSink, StopReason,
 };
-use runtime_nintendo_game_boy::{GameBoyRuntime, Model};
 
 #[derive(Default)]
 struct Frames(usize);

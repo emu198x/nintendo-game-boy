@@ -1,7 +1,7 @@
 //! Versioned postcard envelopes; version 3 uses its exact legacy machine layout.
 use crate::machine::GameBoyMachine;
 use crate::runtime::GameBoyRuntime;
-use common_nintendo_game_boy::{GameBoyState, GameBoyV3};
+use emu198x_common_nintendo_game_boy::{GameBoyState, GameBoyV3};
 use emu198x_shell::{MachineError, MachineTime};
 use serde::{Deserialize, Serialize};
 

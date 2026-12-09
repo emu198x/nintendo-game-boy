@@ -14,7 +14,7 @@
 
 use std::path::PathBuf;
 
-use machine_nintendo_game_boy_color::GameBoy;
+use emu198x_machine_nintendo_game_boy_color::GameBoy;
 
 const WIDTH: usize = 160;
 const HEIGHT: usize = 144;

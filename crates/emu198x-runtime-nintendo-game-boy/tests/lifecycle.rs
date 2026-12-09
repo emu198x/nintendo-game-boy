@@ -5,13 +5,13 @@ mod common;
 
 use std::borrow::Cow;
 
-use common_nintendo_game_boy::MCYCLES_PER_FRAME;
+use emu198x_common_nintendo_game_boy::MCYCLES_PER_FRAME;
+use emu198x_runtime_nintendo_game_boy::{ApuChannel, GameBoyRuntime, Model};
 use emu198x_shell::{
     CapabilitySet, ControlCommand, HostIo, InputEvent, MachineCore, MachineError, MachineTime,
     MediaImage, MediaKind, MediaSet, MediaTransportAction, MediaTransportCommand, ResetKind,
     StopReason, known_capability,
 };
-use runtime_nintendo_game_boy::{ApuChannel, GameBoyRuntime, Model};
 
 use common::{battery_ram_rom, loop_rom, null_host_buffers};
 

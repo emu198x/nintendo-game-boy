@@ -2,10 +2,10 @@
 
 mod common;
 
+use emu198x_runtime_nintendo_game_boy::{GameBoyRuntime, GameBoySessionQueryProvider, Model};
 use emu198x_shell::{
     HeadlessSession, MachineCore, MediaImage, MediaKind, MediaSet, SessionQueryProvider,
 };
-use runtime_nintendo_game_boy::{GameBoyRuntime, GameBoySessionQueryProvider, Model};
 use serde_json::json;
 
 use common::loop_rom;

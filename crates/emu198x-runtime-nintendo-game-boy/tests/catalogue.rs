@@ -1,9 +1,9 @@
 //! Profile changes restart the host machine without losing cartridge state.
 mod common;
+use emu198x_runtime_nintendo_game_boy::{ApuChannel, GameBoyRuntime, Model};
 use emu198x_shell::{
     FamilyRuntime, FirmwareSet, MachineCore, MediaImage, MediaKind, MediaSet, ResetKind,
 };
-use runtime_nintendo_game_boy::{ApuChannel, GameBoyRuntime, Model};
 
 fn rtc_runtime() -> GameBoyRuntime {
     let mut rom = common::loop_rom();

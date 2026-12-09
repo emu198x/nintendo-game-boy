@@ -20,7 +20,7 @@ mod queries;
 mod runtime;
 mod snapshot;
 
-pub use common_nintendo_game_boy::{ApuChannel, AudioControls};
+pub use emu198x_common_nintendo_game_boy::{ApuChannel, AudioControls};
 pub use profiles::{
     CGB_BOOT_ROM_ID, DMG_BOOT_ROM_ID, DMG0_BOOT_ROM_ID, MGB_BOOT_ROM_ID, Model, profile_for,
     profiles,

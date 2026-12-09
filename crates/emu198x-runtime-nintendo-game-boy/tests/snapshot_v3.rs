@@ -1,7 +1,7 @@
 //! These bytes were generated at 49956980d before the machine layout changed.
 mod common;
+use emu198x_runtime_nintendo_game_boy::{GameBoyRuntime, Model};
 use emu198x_shell::{HostIo, MachineCore, MachineTime};
-use runtime_nintendo_game_boy::{GameBoyRuntime, Model};
 use serde::Deserialize;
 #[derive(Deserialize)]
 struct LegacyPrefix {

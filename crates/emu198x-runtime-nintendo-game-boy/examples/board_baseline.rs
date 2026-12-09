@@ -1,10 +1,10 @@
 //! Capture original v4 saves and every emitted frame/audio sample before splitting.
-use common_nintendo_game_boy::JoypadButton;
+use emu198x_common_nintendo_game_boy::JoypadButton;
+use emu198x_runtime_nintendo_game_boy::{GameBoyRuntime, Model};
 use emu198x_shell::{
     AudioPacket, AudioSink, CapturedFrame, FirmwareImage, FirmwareSet, FramePacket, FrameSink,
     HostIo, MachineCore, MachineError, MediaImage, MediaKind, MediaSet, NullTraceSink,
 };
-use runtime_nintendo_game_boy::{GameBoyRuntime, Model};
 use std::{error::Error, path::PathBuf};
 #[derive(Default)]
 struct Frames(Vec<CapturedFrame>);
@@ -47,7 +47,7 @@ fn firmware(size: usize) -> Vec<u8> {
     bytes
 }
 fn firmware_description(model: Model) -> Option<(&'static str, usize)> {
-    use runtime_nintendo_game_boy::{
+    use emu198x_runtime_nintendo_game_boy::{
         CGB_BOOT_ROM_ID, DMG_BOOT_ROM_ID, DMG0_BOOT_ROM_ID, MGB_BOOT_ROM_ID,
     };
     match model {

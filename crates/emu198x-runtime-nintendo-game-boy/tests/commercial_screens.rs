@@ -1,9 +1,9 @@
 //! Reference-qualified real-game fields. No commercial bytes are committed.
+use emu198x_runtime_nintendo_game_boy::{GameBoyRuntime, Model};
 use emu198x_shell::{
     FirmwareImage, FirmwareSet, FramePacket, FrameSink, HostIo, MachineCore, MachineError,
     MediaImage, MediaKind, MediaSet, NullAudioSink, NullTraceSink, PixelFormat, StopReason,
 };
-use runtime_nintendo_game_boy::{GameBoyRuntime, Model};
 use serde::Deserialize;
 use sha2::{Digest, Sha256};
 use std::{error::Error, path::Path};
