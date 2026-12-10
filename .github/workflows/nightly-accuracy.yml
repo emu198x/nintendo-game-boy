@@ -85,6 +85,7 @@ jobs:
             -p 'game-boy-blargg.tar.zst' -p 'SHA256SUMS'
           grep ' game-boy-blargg.tar.zst$' SHA256SUMS | sha256sum -c -
           tar --zstd -xf 'game-boy-blargg.tar.zst'
+          (cd 'game-boy-blargg' && sha256sum -c "${GITHUB_WORKSPACE}/test-data/game-boy-blargg-oam-interrupt.sha256")
           echo "EMU198X_GB_BLARGG_ROOT=$(pwd)/game-boy-blargg" >> "$GITHUB_ENV"
 
       - name: Check game-boy-blargg selects 3 tests
