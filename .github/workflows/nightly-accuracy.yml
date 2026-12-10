@@ -87,5 +87,13 @@ jobs:
           tar --zstd -xf 'game-boy-blargg.tar.zst'
           echo "EMU198X_GB_BLARGG_ROOT=$(pwd)/game-boy-blargg" >> "$GITHUB_ENV"
 
+      - name: Check game-boy-blargg selects 3 tests
+        run: |
+          found=$(cargo test --release -p emu198x-runtime-nintendo-game-boy --test phase2_verification -- --list --include-ignored --exact blargg_oam_bug_passes_aggregate_and_all_singles blargg_interrupt_time_normal_speed_passes blargg_interrupt_time_full_rom_passes | grep -c ': test$' || true)
+          if [ "$found" != "3" ]; then
+            echo "::error::expected 3 tests, found $found"
+            exit 1
+          fi
+
       - name: Run game-boy-blargg
         run: cargo test --release -p emu198x-runtime-nintendo-game-boy --test phase2_verification -- --include-ignored --exact blargg_oam_bug_passes_aggregate_and_all_singles blargg_interrupt_time_normal_speed_passes blargg_interrupt_time_full_rom_passes --nocapture
