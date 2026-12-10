@@ -1,0 +1,7 @@
+# Carried from emu198x/emu198x's .gitattributes with these paths.
+/test-data/game-boy/board-split-v4/*.state binary
+/test-data/game-boy/board-split-v4/*.frames binary
+/test-data/game-boy/board-split-v4/*.audio binary
+/test-data/game-boy/snapshot-v3/*.state binary
+/test-data/nintendo/synthetic-cart/*.gb binary
+/test-data/synthetic-cartridges/nintendo-game-boy-logo.gb binary
