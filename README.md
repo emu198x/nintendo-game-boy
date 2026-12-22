@@ -16,6 +16,10 @@ The Nintendo Game Boy family: shared Game Boy wiring, the Game Boy, Pocket, Colo
 Part of [Emu198x](https://github.com/emu198x/emu198x), a family of
 cycle-accurate retro-computing emulators. Used by the Emu198x Game Boy binary and the browser fleet.
 
+The runtime recognises the boot ROMs in MAME's `gameboy` and `gbpocket` sets by
+checksum, so it finds them in the ROM directory as zips or loose files under any
+name. The Game Boy Color's boot ROM is still found by name only.
+
 ## SameSuite
 
 [SameSuite](https://github.com/LIJI32/SameSuite) tests the sound chip, DMA and

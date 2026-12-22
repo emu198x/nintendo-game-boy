@@ -13,6 +13,7 @@
 //! at the host boundary.
 
 mod input;
+mod known_firmware;
 mod machine;
 pub use machine::GameBoyMachine;
 mod profiles;
