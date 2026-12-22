@@ -337,7 +337,7 @@ dependencies = [
 
 [[package]]
 name = "emu198x-runtime-nintendo-game-boy"
-version = "0.53.4"
+version = "0.54.0"
 dependencies = [
  "emu198x-common-nintendo-game-boy",
  "emu198x-machine-nintendo-game-boy",
