@@ -156,9 +156,9 @@ impl GameBoyState {
             0xFF72 | 0xFF73 => cgb.undocumented[usize::from(addr - 0xFF72)],
             0xFF74 if cgb_mode => cgb.undocumented[2],
             0xFF75 => cgb.undocumented[3] | 0x8F,
-            // PCM12/PCM34 report the channels' output levels; not
-            // modelled, so they read as silence.
-            0xFF76 | 0xFF77 => 0x00,
+            // PCM12/PCM34: the channels' output levels before their DACs.
+            0xFF76 => self.apu.pcm12(),
+            0xFF77 => self.apu.pcm34(),
             _ => return None,
         };
         Some(value)

@@ -236,3 +236,49 @@ jobs:
 
       - name: Run game-boy-mealybug
         run: cargo test --release -p emu198x-common-nintendo-game-boy -- --include-ignored --exact wiring::tests::mealybug_dmg_ppu_gate --nocapture
+
+  game-boy-same-suite:
+    name: game-boy-same-suite
+    runs-on: ubuntu-latest
+    needs: preflight
+    if: needs.preflight.outputs.configured == 'true'
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Read pinned toolchain
+        id: toolchain
+        run: echo "channel=$(awk -F'"' '/^channel/{print $2}' rust-toolchain.toml)" >> "$GITHUB_OUTPUT"
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: ${{ steps.toolchain.outputs.channel }}
+
+      - name: Install emu198x-shell's Linux build dependencies
+        run: sudo apt-get update && sudo apt-get install -y pkg-config libasound2-dev libudev-dev
+
+      - name: Provision corpus from store
+        env:
+          GH_TOKEN: ${{ secrets.ACCURACY_CORPORA_TOKEN }}
+        run: |
+          set -euo pipefail
+          mkdir -p corpora
+          cd corpora
+          gh release download "${CORPORA_TAG}" -R "${CORPORA_REPO}" \
+            -p 'game-boy-same-suite.tar.zst' -p 'SHA256SUMS'
+          grep ' game-boy-same-suite.tar.zst$' SHA256SUMS | sha256sum -c -
+          tar --zstd -xf 'game-boy-same-suite.tar.zst'
+          (cd 'game-boy-same-suite' && sha256sum -c "${GITHUB_WORKSPACE}/test-data/game-boy-same-suite.sha256")
+          echo "EMU198X_GB_SAME_SUITE_ROOT=$(pwd)/game-boy-same-suite" >> "$GITHUB_ENV"
+
+      - name: Check game-boy-same-suite selects 1 tests
+        run: |
+          found=$(cargo test --release -p emu198x-common-nintendo-game-boy -- --list --include-ignored --exact wiring::tests::same_suite_passes_are_the_recorded_ones | grep -c ': test$' || true)
+          if [ "$found" != "1" ]; then
+            echo "::error::expected 1 tests, found $found"
+            exit 1
+          fi
+
+      - name: Run game-boy-same-suite
+        run: cargo test --release -p emu198x-common-nintendo-game-boy -- --include-ignored --exact wiring::tests::same_suite_passes_are_the_recorded_ones --nocapture

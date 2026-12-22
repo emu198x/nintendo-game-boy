@@ -300,9 +300,9 @@ dependencies = [
 
 [[package]]
 name = "emu198x-nintendo-game-boy-apu"
-version = "0.1.1"
+version = "0.1.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "2fef46aaea3af66a9bfb9af3bfa46b7578662996d02135d5c48511643d76f652"
+checksum = "1ce5bdbc9d7593f3940da71bb38e8185824fa9d6ecdae0633078170e9a3be156"
 dependencies = [
  "serde",
 ]

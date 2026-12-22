@@ -16,6 +16,14 @@ The Nintendo Game Boy family: shared Game Boy wiring, the Game Boy, Pocket, Colo
 Part of [Emu198x](https://github.com/emu198x/emu198x), a family of
 cycle-accurate retro-computing emulators. Used by the Emu198x Game Boy binary and the browser fleet.
 
+## SameSuite
+
+[SameSuite](https://github.com/LIJI32/SameSuite) tests the sound chip, DMA and
+interrupts to the cycle. The Game Boy Color passes 17 of its 76 programs here
+and the original Game Boy 4. A nightly job checks that none is lost. The
+[full record](test-data/game-boy-same-suite.md) lists them and what the
+failures have in common.
+
 Each crate is versioned on its own and bumps only when it changes. Releases go
 through release-plz: merging its release pull request tags the crate and
 publishes it.
