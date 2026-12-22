@@ -1711,3 +1711,83 @@ fn oam_dma_bus_conflict_is_bus_aware() {
     assert!(!gb.oam_dma_active());
     assert_eq!(MemoryBus::read(&mut gb, 0x8000), 0x22, "no DMA, real VRAM");
 }
+
+/// Every SameSuite program passed at the last run, by model. The rest fail
+/// here; see `test-data/game-boy-same-suite.md`.
+const SAME_SUITE_CGB_PASSES: [&str; 17] = [
+    "apu/channel_3/channel_3_restart_delay.gb",
+    "apu/channel_3/channel_3_shift_delay.gb",
+    "apu/channel_3/channel_3_stop_delay.gb",
+    "apu/channel_3/channel_3_stop_div.gb",
+    "apu/channel_3/channel_3_wave_ram_dac_on_rw.gb",
+    "apu/channel_3/channel_3_wave_ram_locked_write.gb",
+    "apu/channel_4/channel_4_volume_div.gb",
+    "apu/div_trigger_volume_10.gb",
+    "apu/div_write_trigger.gb",
+    "apu/div_write_trigger_10.gb",
+    "apu/div_write_trigger_volume.gb",
+    "apu/div_write_trigger_volume_10.gb",
+    "dma/gbc_dma_cont.gb",
+    "dma/gdma_addr_mask.gb",
+    "dma/hdma_lcd_off.gb",
+    "dma/hdma_mode0.gb",
+    "ppu/blocking_bgpi_increase.gb",
+];
+/// On a DMG-B, SameSuite's README has only the two `div_write` programs
+/// passing. The two wave RAM programs passing here is a fault to look into.
+const SAME_SUITE_DMG_PASSES: [&str; 4] = [
+    "apu/channel_3/channel_3_wave_ram_dac_on_rw.gb",
+    "apu/channel_3/channel_3_wave_ram_locked_write.gb",
+    "apu/div_write_trigger.gb",
+    "apu/div_write_trigger_10.gb",
+];
+
+/// Records which SameSuite programs pass, so that a change to the sound chip
+/// can't lose one unnoticed. A program that starts to pass fails this too:
+/// add it to the list. The Super Game Boy programs need that machine's own
+/// wiring and are left out.
+#[test]
+#[ignore = "FIXTURE: needs EMU198X_GB_SAME_SUITE_ROOT (SameSuite ROMs) — run with --ignored"]
+fn same_suite_passes_are_the_recorded_ones() {
+    let root = std::env::var("EMU198X_GB_SAME_SUITE_ROOT")
+        .expect("set EMU198X_GB_SAME_SUITE_ROOT to the SameSuite ROM directory");
+    let root = std::path::Path::new(&root);
+    fn walk(dir: &std::path::Path, out: &mut Vec<std::path::PathBuf>) {
+        for entry in std::fs::read_dir(dir).expect("a ROM directory") {
+            let path = entry.expect("a directory entry").path();
+            if path.is_dir() {
+                walk(&path, out);
+            } else if path.extension().is_some_and(|x| x == "gb") {
+                out.push(path);
+            }
+        }
+    }
+    let mut roms = Vec::new();
+    for part in ["apu", "dma", "interrupt", "ppu"] {
+        walk(&root.join(part), &mut roms);
+    }
+    roms.sort();
+    assert_eq!(roms.len(), 76, "the whole suite, without its SGB programs");
+
+    let passes = |profile| -> Vec<String> {
+        roms.iter()
+            .filter(|path| {
+                let rom = std::fs::read(path).expect("a ROM");
+                let (_, mut gb) =
+                    GameBoyState::from_rom_with_boot_profile(rom, profile).expect("a cartridge");
+                // The slowest program that finishes needs well under this.
+                // Those that wait for a CGB register on a DMG never finish.
+                run_to_ld_b_b(&mut gb, 20_000_000) && {
+                    let cpu = gb.cpu();
+                    (cpu.b, cpu.c, cpu.d, cpu.e, cpu.h, cpu.l) == (3, 5, 8, 13, 21, 34)
+                }
+            })
+            .map(|path| {
+                let name = path.strip_prefix(root).expect("under the root");
+                name.to_str().expect("a UTF-8 name").replace('\\', "/")
+            })
+            .collect()
+    };
+    assert_eq!(passes(BootProfile::Cgb), SAME_SUITE_CGB_PASSES, "CGB");
+    assert_eq!(passes(BootProfile::DmgAbc), SAME_SUITE_DMG_PASSES, "DMG");
+}
