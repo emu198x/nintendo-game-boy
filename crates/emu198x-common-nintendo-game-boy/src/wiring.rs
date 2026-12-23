@@ -396,6 +396,12 @@ impl GameBoyState {
         let (ppu_ly, ppu_dot) = boot_profile.ppu_phase();
         let vram = post_boot_vram(&cartridge, boot_profile);
         let mut ppu = Ppu::new_post_bootrom_with_phase(ppu_ly, ppu_dot);
+        let mut apu = Apu::new_post_bootrom_with_ch1_regs(
+            boot_profile.ch1_sweep(),
+            boot_profile.ch1_envelope(),
+            boot_profile.ch1_enabled(),
+        );
+        apu.set_color(boot_profile.is_cgb());
         let cgb = boot_profile.is_cgb().then(|| {
             ppu.set_cgb(cgb_mode);
             if !cgb_mode {
@@ -412,11 +418,7 @@ impl GameBoyState {
             cpu,
             timer: Timer::new_post_bootrom_with_counter(boot_profile.div_counter()),
             ppu,
-            apu: Apu::new_post_bootrom_with_ch1_regs(
-                boot_profile.ch1_sweep(),
-                boot_profile.ch1_envelope(),
-                boot_profile.ch1_enabled(),
-            ),
+            apu,
             cartridge,
             wram: vec![0; WRAM_SIZE],
             vram,
@@ -467,6 +469,7 @@ impl GameBoyState {
         machine.cpu.reset();
         machine.timer = Timer::new();
         machine.apu = Apu::new();
+        machine.apu.set_color(true);
         machine.joypad = JoypadMatrix::new();
         machine.if_reg = 0;
         machine.ppu = Ppu::new();
@@ -714,8 +717,9 @@ impl GameBoyState {
         &mut self.cartridge
     }
 
-    pub(crate) fn set_board_oam_behavior(&mut self, profile: BootProfile) {
+    pub(crate) fn set_board_behavior(&mut self, profile: BootProfile) {
         self.dmg_oam_corruption = profile == BootProfile::DmgAbc;
+        self.apu.set_color(profile.is_cgb());
     }
 
     /// Restore the pending CPU increment/decrement address from the runtime snapshot envelope.

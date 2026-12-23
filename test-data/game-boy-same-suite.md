@@ -8,35 +8,30 @@ and [`game-boy-same-suite.sha256`](game-boy-same-suite.sha256) identifies
 them. A ROM passes when it reaches `LD B,B` with 3, 5, 8, 13, 21 and 34 in B,
 C, D, E, H and L.
 
-## Result, 22 December 2026
+## Result, 23 December 2026
 
 | Programs | ROMs | Game Boy Color | Game Boy |
 |---|---:|---:|---:|
 | Sound, divider | 5 | 5 | 2 |
-| Sound, channel 1 | 21 | 0 | 0 |
-| Sound, channel 2 | 15 | 0 | 0 |
-| Sound, channel 3 | 16 | 6 | 2 |
-| Sound, channel 4 | 13 | 1 | 0 |
-| DMA, interrupts and palette | 6 | 5 | 0 |
-
-The Game Boy Advance profile gives the same results as the Color, and the
-Pocket and Super Game Boy profiles the same as the original Game Boy.
+| Sound, channel 1 | 21 | 18 | 1 |
+| Sound, channel 2 | 15 | 14 | 0 |
+| Sound, channel 3 | 16 | 14 | 2 |
+| Sound, channel 4 | 13 | 12 | 0 |
+| DMA, interrupts and palette | 6 | 6 | 1 |
 
 ## What the results mean
 
-- **Hardware passes far more of them.** SameSuite's README has a CPU CGB E
-  passing every sound test and a CPU CGB D all but one. Our Game Boy Color
-  isn't tied to one revision.
-- **Some ROMs name another revision.** Seven sound ROMs have one in their
-  filename, such as `-cgb0B`. The README doesn't say how those fit its results.
+- **The seven that fail on the Color are for other revisions.** Their
+  filenames say so: `channel_1_freq_change_timing-A` and `-cgb0BC`, and five
+  `extra_length_clocking` programs for a CPU CGB B or older. The frequency
+  ones can't pass together with `channel_1_freq_change_timing-cgbDE`, which
+  does. Our Color follows the revision that one names.
 - **The original Game Boy can't pass most of them.** They read the Game Boy
-  Color's PCM12 and PCM34 registers. The README has a DMG-B passing only
-  `div_write_trigger` and `div_write_trigger_10`.
-- **Two passes on the original Game Boy are suspect.** That README doesn't
-  list `channel_3_wave_ram_dac_on_rw` or `channel_3_wave_ram_locked_write` as
-  passing on a DMG-B, but they pass here.
-- **`interrupt/ei_delay_halt` fails on every model.** An interrupt that is
-  already waiting when `EI` and `HALT` run should return to the `HALT`.
+  Color's PCM12 and PCM34 registers. The README has a DMG-B passing only two
+  of the sound programs, `div_write_trigger` and `div_write_trigger_10`.
+- **Three passes on the original Game Boy are suspect.** That README doesn't
+  list `channel_1_sweep_restart_2`, `channel_3_wave_ram_dac_on_rw` or
+  `channel_3_wave_ram_locked_write` as passing on a DMG-B, but they pass here.
 
 The two Super Game Boy ROMs need that machine's own wiring. They have not been
 run on it, so they are left out.

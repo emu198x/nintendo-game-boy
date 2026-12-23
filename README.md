@@ -23,8 +23,8 @@ name. The Game Boy Color's boot ROM is still found by name only.
 ## SameSuite
 
 [SameSuite](https://github.com/LIJI32/SameSuite) tests the sound chip, DMA and
-interrupts to the cycle. The Game Boy Color passes 17 of its 76 programs here
-and the original Game Boy 4. A nightly job checks that none is lost. The
+interrupts to the cycle. The Game Boy Color passes 69 of its 76 programs here
+and the original Game Boy 6. A nightly job checks that none is lost. The
 [full record](test-data/game-boy-same-suite.md) lists them and what the
 failures have in common.
 

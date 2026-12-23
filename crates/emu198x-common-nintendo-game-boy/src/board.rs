@@ -100,7 +100,7 @@ impl<B: GameBoyBoard> GameBoyCore<B> {
             return Err("snapshot profile belongs to another Game Boy board".into());
         }
         state.validate_boot_state(profile)?;
-        state.set_board_oam_behavior(profile);
+        state.set_board_behavior(profile);
         Ok(Self {
             state: Box::new(state),
             board: std::marker::PhantomData,
