@@ -1359,8 +1359,8 @@ fn dmg_acid2_renders_reference() {
 /// Run one blargg ROM and return its result code via the cart-RAM protocol
 /// (signature `DE B0 61` at `$A001-3`; `$A000` = `0x80` running, else result;
 /// `0` = pass). Returns `None` on timeout.
-fn run_blargg_a000(rom: Vec<u8>, budget: u32) -> Option<u8> {
-    let (_, mut gb) = GameBoyState::from_rom_with_boot_profile(rom, BootProfile::DmgAbc).unwrap();
+fn run_blargg_a000(rom: Vec<u8>, profile: BootProfile, budget: u32) -> Option<u8> {
+    let (_, mut gb) = GameBoyState::from_rom_with_boot_profile(rom, profile).unwrap();
     for _ in 0..budget {
         gb.step_m_cycle();
         if gb.bus_read(0xA001) == 0xDE && gb.bus_read(0xA002) == 0xB0 && gb.bus_read(0xA003) == 0x61
@@ -1386,8 +1386,23 @@ fn run_blargg_a000(rom: Vec<u8>, budget: u32) -> Option<u8> {
 #[test]
 #[ignore = "FIXTURE: needs EMU198X_GB_BLARGG_DMG_SOUND (blargg dmg_sound/rom_singles) — run with --ignored"]
 fn blargg_dmg_sound_suite_passes() {
-    let dir = std::env::var("EMU198X_GB_BLARGG_DMG_SOUND")
-        .expect("set EMU198X_GB_BLARGG_DMG_SOUND to dmg_sound/rom_singles");
+    assert_blargg_sound_passes("EMU198X_GB_BLARGG_DMG_SOUND", BootProfile::DmgAbc);
+}
+
+/// blargg `cgb_sound`, the same suite for the Game Boy Color's APU. It covers
+/// wave RAM access while channel 3 plays, which differs from the DMG's.
+///
+/// Gated on the ROMs: set `EMU198X_GB_BLARGG_CGB_SOUND` to the `cgb_sound/
+/// rom_singles` directory and run with `--ignored`.
+#[test]
+#[ignore = "FIXTURE: needs EMU198X_GB_BLARGG_CGB_SOUND (blargg cgb_sound/rom_singles) — run with --ignored"]
+fn blargg_cgb_sound_suite_passes() {
+    assert_blargg_sound_passes("EMU198X_GB_BLARGG_CGB_SOUND", BootProfile::Cgb);
+}
+
+fn assert_blargg_sound_passes(variable: &str, profile: BootProfile) {
+    let dir =
+        std::env::var(variable).unwrap_or_else(|_| panic!("set {variable} to the rom_singles"));
     let mut roms: Vec<_> = std::fs::read_dir(&dir)
         .unwrap()
         .flatten()
@@ -1399,13 +1414,16 @@ fn blargg_dmg_sound_suite_passes() {
 
     let failures: Vec<_> = roms
         .iter()
-        .filter(|rom_path| run_blargg_a000(std::fs::read(rom_path).unwrap(), 50_000_000) != Some(0))
-        .map(|p| p.file_stem().unwrap().to_string_lossy().to_string())
+        .map(|p| {
+            (
+                p,
+                run_blargg_a000(std::fs::read(p).unwrap(), profile, 50_000_000),
+            )
+        })
+        .filter(|(_, result)| *result != Some(0))
+        .map(|(p, result)| (p.file_stem().unwrap().to_string_lossy().to_string(), result))
         .collect();
-    assert!(
-        failures.is_empty(),
-        "blargg dmg_sound failures: {failures:?}"
-    );
+    assert!(failures.is_empty(), "blargg sound failures: {failures:?}");
 }
 
 // -- Mealybug Tearoom (mid-scanline PPU) ------------------------------------
@@ -1714,13 +1732,64 @@ fn oam_dma_bus_conflict_is_bus_aware() {
 
 /// Every SameSuite program passed at the last run, by model. The rest fail
 /// here; see `test-data/game-boy-same-suite.md`.
-const SAME_SUITE_CGB_PASSES: [&str; 17] = [
+const SAME_SUITE_CGB_PASSES: [&str; 69] = [
+    "apu/channel_1/channel_1_align.gb",
+    "apu/channel_1/channel_1_align_cpu.gb",
+    "apu/channel_1/channel_1_delay.gb",
+    "apu/channel_1/channel_1_duty.gb",
+    "apu/channel_1/channel_1_duty_delay.gb",
+    "apu/channel_1/channel_1_freq_change.gb",
+    "apu/channel_1/channel_1_freq_change_timing-cgbDE.gb",
+    "apu/channel_1/channel_1_nrx2_glitch.gb",
+    "apu/channel_1/channel_1_nrx2_speed_change.gb",
+    "apu/channel_1/channel_1_restart.gb",
+    "apu/channel_1/channel_1_restart_nrx2_glitch.gb",
+    "apu/channel_1/channel_1_stop_div.gb",
+    "apu/channel_1/channel_1_stop_restart.gb",
+    "apu/channel_1/channel_1_sweep.gb",
+    "apu/channel_1/channel_1_sweep_restart.gb",
+    "apu/channel_1/channel_1_sweep_restart_2.gb",
+    "apu/channel_1/channel_1_volume.gb",
+    "apu/channel_1/channel_1_volume_div.gb",
+    "apu/channel_2/channel_2_align.gb",
+    "apu/channel_2/channel_2_align_cpu.gb",
+    "apu/channel_2/channel_2_delay.gb",
+    "apu/channel_2/channel_2_duty.gb",
+    "apu/channel_2/channel_2_duty_delay.gb",
+    "apu/channel_2/channel_2_freq_change.gb",
+    "apu/channel_2/channel_2_nrx2_glitch.gb",
+    "apu/channel_2/channel_2_nrx2_speed_change.gb",
+    "apu/channel_2/channel_2_restart.gb",
+    "apu/channel_2/channel_2_restart_nrx2_glitch.gb",
+    "apu/channel_2/channel_2_stop_div.gb",
+    "apu/channel_2/channel_2_stop_restart.gb",
+    "apu/channel_2/channel_2_volume.gb",
+    "apu/channel_2/channel_2_volume_div.gb",
+    "apu/channel_3/channel_3_and_glitch.gb",
+    "apu/channel_3/channel_3_delay.gb",
+    "apu/channel_3/channel_3_first_sample.gb",
+    "apu/channel_3/channel_3_freq_change_delay.gb",
     "apu/channel_3/channel_3_restart_delay.gb",
+    "apu/channel_3/channel_3_restart_during_delay.gb",
+    "apu/channel_3/channel_3_restart_stop_delay.gb",
     "apu/channel_3/channel_3_shift_delay.gb",
+    "apu/channel_3/channel_3_shift_skip_delay.gb",
     "apu/channel_3/channel_3_stop_delay.gb",
     "apu/channel_3/channel_3_stop_div.gb",
     "apu/channel_3/channel_3_wave_ram_dac_on_rw.gb",
     "apu/channel_3/channel_3_wave_ram_locked_write.gb",
+    "apu/channel_3/channel_3_wave_ram_sync.gb",
+    "apu/channel_4/channel_4_align.gb",
+    "apu/channel_4/channel_4_delay.gb",
+    "apu/channel_4/channel_4_equivalent_frequencies.gb",
+    "apu/channel_4/channel_4_freq_change.gb",
+    "apu/channel_4/channel_4_frequency_alignment.gb",
+    "apu/channel_4/channel_4_lfsr.gb",
+    "apu/channel_4/channel_4_lfsr15.gb",
+    "apu/channel_4/channel_4_lfsr_15_7.gb",
+    "apu/channel_4/channel_4_lfsr_7_15.gb",
+    "apu/channel_4/channel_4_lfsr_restart.gb",
+    "apu/channel_4/channel_4_lfsr_restart_fast.gb",
     "apu/channel_4/channel_4_volume_div.gb",
     "apu/div_trigger_volume_10.gb",
     "apu/div_write_trigger.gb",
@@ -1731,15 +1800,19 @@ const SAME_SUITE_CGB_PASSES: [&str; 17] = [
     "dma/gdma_addr_mask.gb",
     "dma/hdma_lcd_off.gb",
     "dma/hdma_mode0.gb",
+    "interrupt/ei_delay_halt.gb",
     "ppu/blocking_bgpi_increase.gb",
 ];
 /// On a DMG-B, SameSuite's README has only the two `div_write` programs
-/// passing. The two wave RAM programs passing here is a fault to look into.
-const SAME_SUITE_DMG_PASSES: [&str; 4] = [
+/// passing. The sweep and wave RAM programs passing here is a fault to look
+/// into.
+const SAME_SUITE_DMG_PASSES: [&str; 6] = [
+    "apu/channel_1/channel_1_sweep_restart_2.gb",
     "apu/channel_3/channel_3_wave_ram_dac_on_rw.gb",
     "apu/channel_3/channel_3_wave_ram_locked_write.gb",
     "apu/div_write_trigger.gb",
     "apu/div_write_trigger_10.gb",
+    "interrupt/ei_delay_halt.gb",
 ];
 
 /// Records which SameSuite programs pass, so that a change to the sound chip
