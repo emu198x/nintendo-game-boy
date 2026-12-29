@@ -117,6 +117,8 @@ mod cgb_tests;
 #[cfg(test)]
 mod mono_boot_tests;
 #[cfg(test)]
+mod run_ahead_tests;
+#[cfg(test)]
 mod tests;
 
 use crate::{JoypadButton, JoypadMatrix, MemoryBus};
@@ -368,6 +370,9 @@ fn post_boot_vram(cartridge: &Cartridge, boot_profile: BootProfile) -> Vec<u8> {
     vram[0x1910] = 0x19;
     vram
 }
+
+/// T-cycles in one bit of the serial clock.
+const SERIAL_PERIOD: u32 = 512;
 
 const fn default_oam_dma_reg() -> u8 {
     0xFF
@@ -868,6 +873,11 @@ impl GameBoyState {
         let mut count = 0;
         let mut dots = 0;
         loop {
+            let dots_per_cycle = if self.double_speed() { 2 } else { 4 };
+            // Leave the limit's own M-cycle to the step below.
+            let ahead = self.run_ahead(((SAFETY_LIMIT - dots) / dots_per_cycle).saturating_sub(1));
+            count += ahead;
+            dots += ahead * dots_per_cycle;
             dots += if self.double_speed() { 2 } else { 4 };
             self.step_m_cycle();
             count += 1;
@@ -875,6 +885,87 @@ impl GameBoyState {
             if completed || dots >= SAFETY_LIMIT {
                 return (count, dots, completed);
             }
+        }
+    }
+
+    /// Run the CPU alone for up to `limit` M-cycles, then bring the timer, the
+    /// APU and the PPU up to it. It stops before an M-cycle in which one of
+    /// them could interrupt or finish the frame, or the CPU reaches for one,
+    /// and leaves that to [`Self::step_m_cycle`]. Returns the M-cycles run.
+    fn run_ahead(&mut self, limit: u32) -> u32 {
+        let limit = limit.min(self.quiet_m_cycles());
+        let mut cycles = 0;
+        while cycles < limit && !self.cpu_reaches_a_chip() {
+            self.service_cpu(false, false);
+            cycles += 1;
+            if self.cpu.stopped {
+                self.catch_up(cycles);
+                self.handle_stop();
+                self.tick_speed_switch_halt();
+                return cycles;
+            }
+        }
+        if cycles != 0 {
+            self.catch_up(cycles);
+        }
+        cycles
+    }
+
+    /// How many M-cycles can pass before one could do more than count, if the
+    /// CPU reaches no chip.
+    fn quiet_m_cycles(&self) -> u32 {
+        let oam_dma_idle =
+            self.oam_dma_index >= OAM_SIZE as u8 && self.oam_dma_pending_start_delay == 0;
+        if !oam_dma_idle
+            || self.in_stop_mode()
+            || self.joypad.any_selected_pressed() != self.joypad_line_prev
+        {
+            return 0;
+        }
+        let mut watch_hblank = false;
+        let mut dots_per_cycle = 4;
+        if let Some(cgb) = &self.cgb {
+            if cgb.hdma_running || cgb.speed_switch_halt != 0 {
+                return 0;
+            }
+            watch_hblank = cgb.hdma_hblank;
+            if cgb.double_speed {
+                dots_per_cycle = 2;
+            }
+        }
+        let mut quiet = self.timer.quiet_cycles();
+        if self.serial_irq_active {
+            let bits = u32::from(self.serial_irq_bits_remaining.max(1));
+            let to_edge = SERIAL_PERIOD - u32::from(self.timer.counter) % SERIAL_PERIOD;
+            quiet = quiet.min(to_edge + (bits - 1) * SERIAL_PERIOD - 1);
+        }
+        (quiet / 4).min(self.ppu.quiet_dots(watch_hblank) / dots_per_cycle)
+    }
+
+    /// Whether the access on the CPU's pins involves a chip, or memory the PPU
+    /// may be reading.
+    fn cpu_reaches_a_chip(&self) -> bool {
+        let shared = |addr| matches!(addr, 0x8000..=0x9FFF | 0xFE00..=0xFF7F);
+        (self.cpu.mreq && shared(self.cpu.addr)) || self.cpu.idu_addr.is_some_and(shared)
+    }
+
+    /// Bring the timer, the serial port, the APU and the PPU up to the CPU,
+    /// `cycles` M-cycles ahead of them.
+    fn catch_up(&mut self, cycles: u32) {
+        let double_speed = self.double_speed();
+        let before = self.timer.counter;
+        let ticks = cycles * 4;
+        self.timer.run(ticks);
+        if self.serial_irq_active {
+            let bits = (u32::from(before) % SERIAL_PERIOD + ticks) / SERIAL_PERIOD;
+            self.serial_irq_bits_remaining -= bits as u8;
+        }
+        if double_speed {
+            self.apu.run(before >> 1, ticks / 2);
+            self.ppu.run(ticks / 2, &self.vram, &self.oam);
+        } else {
+            self.apu.run(before, ticks);
+            self.ppu.run(ticks, &self.vram, &self.oam);
         }
     }
 
