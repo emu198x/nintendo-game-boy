@@ -300,9 +300,9 @@ dependencies = [
 
 [[package]]
 name = "emu198x-nintendo-game-boy-apu"
-version = "0.1.3"
+version = "0.1.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b5d45b49342812544d851770426092faad1fc544d1ad50bd887285000f6583bf"
+checksum = "2dd5190831989f657fe509da22bc4c65bd55497a811f4c6eee6f50a76709947f"
 dependencies = [
  "serde",
 ]
@@ -318,9 +318,9 @@ dependencies = [
 
 [[package]]
 name = "emu198x-nintendo-game-boy-ppu"
-version = "0.1.4"
+version = "0.1.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7976fe4490e6182d19f978e77b378f76b07e6207eedb649e7ebcf65672d4761b"
+checksum = "4ba770e19740abcf26122b47ce18c8771d0d7e0833d2b1b5e71ebef2cb1c0ba9"
 dependencies = [
  "serde",
  "serde-big-array",
@@ -328,9 +328,9 @@ dependencies = [
 
 [[package]]
 name = "emu198x-nintendo-game-boy-timer"
-version = "0.1.1"
+version = "0.1.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f362443699b0f66675600a423f0161b0a0b0cbfc0f8884645254e0646debfdc8"
+checksum = "22abf639337842c9ebf9459311958aefdd9e097b806d9a33a1e23c22dd23bfa2"
 dependencies = [
  "serde",
 ]
