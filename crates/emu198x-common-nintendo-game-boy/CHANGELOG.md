@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.53.6](https://github.com/emu198x/nintendo-game-boy/compare/emu198x-common-nintendo-game-boy-v0.53.5...emu198x-common-nintendo-game-boy-v0.53.6) - 2026-12-29
+
+### Performance
+
+- run the Game Boy with about half the processor time
+
 ## [0.53.5](https://github.com/emu198x/nintendo-game-boy/compare/emu198x-common-nintendo-game-boy-v0.53.4...emu198x-common-nintendo-game-boy-v0.53.5) - 2026-12-23
 
 ### Fixed
