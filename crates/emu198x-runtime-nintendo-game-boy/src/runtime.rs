@@ -301,10 +301,11 @@ impl GameBoyRuntime {
         self.time
     }
 
-    /// Cartridge bytes used to rebuild the machine on reset. Used by
-    /// the snapshot module for envelope encoding.
+    /// The cartridge image now in the console, as it was loaded. Restoring a
+    /// state puts in the cartridge the state was made with, so a host that
+    /// keeps a battery save can check that it still belongs to this one.
     #[must_use]
-    pub(crate) fn cartridge_bytes(&self) -> Option<&[u8]> {
+    pub fn cartridge_bytes(&self) -> Option<&[u8]> {
         self.cartridge_bytes.as_deref()
     }
 
