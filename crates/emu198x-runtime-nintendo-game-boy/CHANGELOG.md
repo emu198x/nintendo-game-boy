@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.54.3](https://github.com/emu198x/nintendo-game-boy/compare/emu198x-runtime-nintendo-game-boy-v0.54.2...emu198x-runtime-nintendo-game-boy-v0.54.3) - 2026-12-30
+
+### Added
+
+- *(runtime)* let hosts see which cartridge is in the console
+
 ## [0.54.2](https://github.com/emu198x/nintendo-game-boy/compare/emu198x-runtime-nintendo-game-boy-v0.54.1...emu198x-runtime-nintendo-game-boy-v0.54.2) - 2026-12-29
 
 ### Dependencies
