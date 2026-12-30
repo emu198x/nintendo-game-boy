@@ -67,3 +67,22 @@ fn restore_rejects_corrupt_postcard_bytes() {
         "unexpected error variant: {err:?}",
     );
 }
+
+#[test]
+fn a_restored_state_brings_its_own_cartridge() {
+    let runtime = |rom: &[u8]| {
+        let mut media = MediaSet::new();
+        media.push(MediaImage::new("cartridge", MediaKind::Cartridge, rom));
+        let mut runtime = GameBoyRuntime::blank_skipping_boot_rom(Model::Dmg);
+        runtime.load_media(&media).expect("cartridge");
+        runtime
+    };
+    let first = loop_rom();
+    let mut second = first.clone();
+    second[0x0200] = 1;
+    let mut console = runtime(&second);
+    assert_eq!(console.cartridge_bytes(), Some(&second[..]));
+    let state = runtime(&first).snapshot().expect("snapshot");
+    console.restore(&state).expect("restore");
+    assert_eq!(console.cartridge_bytes(), Some(&first[..]));
+}
