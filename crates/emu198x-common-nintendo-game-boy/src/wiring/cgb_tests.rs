@@ -297,7 +297,8 @@ const SPEED_SWITCH: [u8; 8] = [0x3E, 0x01, 0xE0, 0x4D, 0x10, 0x00, 0x18, 0xFE];
 
 fn run_until_pc(gb: &mut GameBoyState, pc: u16, limit: u32) -> u32 {
     for cycles in 0..limit {
-        if gb.cpu.pc == pc && gb.cpu.instruction_complete() && !gb.cpu.halt_mode {
+        let waiting = gb.cpu.halt_mode || gb.cpu.stopped;
+        if gb.cpu.pc == pc && gb.cpu.instruction_complete() && !waiting {
             return cycles;
         }
         gb.step_m_cycle();
@@ -314,7 +315,7 @@ fn stop_with_key1_armed_switches_to_double_speed() {
     run_until_pc(&mut gb, 0x0104, 100);
     assert_eq!(gb.bus_read(0xFF4D), 0x7F, "armed");
 
-    // STOP switches and then holds the CPU for $20008 CPU cycles.
+    // STOP switches and then holds the CPU for about $20000 CPU cycles.
     let held = run_until_pc(&mut gb, 0x0106, 0x9000);
     assert!(gb.double_speed());
     assert_eq!(gb.bus_read(0xFF4D), 0xFE);
