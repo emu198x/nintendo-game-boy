@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.53.7](https://github.com/emu198x/nintendo-game-boy/compare/emu198x-machine-nintendo-super-game-boy-v0.53.6...emu198x-machine-nintendo-super-game-boy-v0.53.7) - 2027-01-02
+
+### Dependencies
+
+- updated the following local packages: emu198x-common-nintendo-game-boy
+
 ## [0.53.6](https://github.com/emu198x/nintendo-game-boy/compare/emu198x-machine-nintendo-super-game-boy-v0.53.5...emu198x-machine-nintendo-super-game-boy-v0.53.6) - 2026-12-29
 
 ### Dependencies
