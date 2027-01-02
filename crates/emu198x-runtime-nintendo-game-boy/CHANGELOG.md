@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.54.4](https://github.com/emu198x/nintendo-game-boy/compare/emu198x-runtime-nintendo-game-boy-v0.54.3...emu198x-runtime-nintendo-game-boy-v0.54.4) - 2027-01-02
+
+### Dependencies
+
+- updated the following local packages: emu198x-common-nintendo-game-boy, emu198x-machine-nintendo-game-boy, emu198x-machine-nintendo-game-boy-advance, emu198x-machine-nintendo-game-boy-color, emu198x-machine-nintendo-game-boy-pocket, emu198x-machine-nintendo-super-game-boy, emu198x-machine-nintendo-super-game-boy-2
+
 ## [0.54.3](https://github.com/emu198x/nintendo-game-boy/compare/emu198x-runtime-nintendo-game-boy-v0.54.2...emu198x-runtime-nintendo-game-boy-v0.54.3) - 2026-12-30
 
 ### Added
