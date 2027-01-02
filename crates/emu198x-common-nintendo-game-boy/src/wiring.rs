@@ -119,6 +119,8 @@ mod mono_boot_tests;
 #[cfg(test)]
 mod run_ahead_tests;
 #[cfg(test)]
+mod stop_tests;
+#[cfg(test)]
 mod tests;
 
 use crate::{JoypadButton, JoypadMatrix, MemoryBus};
@@ -790,11 +792,14 @@ impl GameBoyState {
             && self.ppu.stage_cpu_write(self.cpu.addr, self.cpu.data);
         let double_speed = self.double_speed();
         let cgb = self.cgb.is_some();
+        let (divider_held, lost_dots) = self.speed_switch_hold();
         for t in 0..4 {
-            let serial_clock_before = self.serial_clock_bit();
-            self.timer.tick_t();
-            let serial_clock_after = self.serial_clock_bit();
-            self.tick_serial_irq(serial_clock_before, serial_clock_after);
+            if !divider_held {
+                let serial_clock_before = self.serial_clock_bit();
+                self.timer.tick_t();
+                let serial_clock_after = self.serial_clock_bit();
+                self.tick_serial_irq(serial_clock_before, serial_clock_after);
+            }
             if double_speed && t & 1 == 0 {
                 continue;
             }
@@ -804,6 +809,9 @@ impl GameBoyState {
                 self.timer.counter
             };
             self.apu.tick(div);
+            if t < lost_dots {
+                continue;
+            }
             let drawing = cgb && self.ppu.mode() == 3;
             self.ppu.tick(&self.vram, &self.oam);
             if drawing && self.ppu.mode() == 0 {
@@ -830,9 +838,10 @@ impl GameBoyState {
         self.joypad_line_prev = joypad_line;
 
         if !hdma_stall {
-            self.service_cpu(ppu_took_write, oam_took_access);
             if self.cpu.stopped {
-                self.handle_stop();
+                self.service_stop(ppu_took_write, oam_took_access);
+            } else {
+                self.service_cpu(ppu_took_write, oam_took_access);
             }
         }
         self.tick_speed_switch_halt();
@@ -899,10 +908,7 @@ impl GameBoyState {
             self.service_cpu(false, false);
             cycles += 1;
             if self.cpu.stopped {
-                self.catch_up(cycles);
-                self.handle_stop();
-                self.tick_speed_switch_halt();
-                return cycles;
+                break;
             }
         }
         if cycles != 0 {
@@ -918,6 +924,7 @@ impl GameBoyState {
             self.oam_dma_index >= OAM_SIZE as u8 && self.oam_dma_pending_start_delay == 0;
         if !oam_dma_idle
             || self.in_stop_mode()
+            || self.cpu.stopped
             || self.joypad.any_selected_pressed() != self.joypad_line_prev
         {
             return 0;

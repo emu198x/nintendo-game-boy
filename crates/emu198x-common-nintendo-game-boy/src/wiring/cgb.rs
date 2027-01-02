@@ -30,9 +30,23 @@ pub const COMPATIBILITY_BG_PALETTE: [u16; 4] = [0x7FFF, 0x1BEF, 0x6180, 0x0000];
 /// Object palette used for both OBP0 and OBP1 in compatibility mode.
 pub const COMPATIBILITY_OBJ_PALETTE: [u16; 4] = [0x7FFF, 0x421F, 0x1CF2, 0x0000];
 
-/// CPU cycles (4 per m-cycle) a speed switch holds the CPU when no
-/// interrupt is pending (SameBoy `stop`, `speed_switch_halt_countdown`).
-const SPEED_SWITCH_HALT_M_CYCLES: u32 = 0x2_0008 / 4;
+/// The m-cycles of the HALT that follows a speed switch when no interrupt
+/// is pending, from the DIV reset to the last before the CPU runs again.
+///
+/// The AGE test ROM `spsw-div`, verified on a CPU CGB B, C and E, and
+/// Gambatte's `speedchange_div` ROMs, verified on a CPU CGB C, place the
+/// next DIV step to the m-cycle.
+const SPEED_SWITCH_HALT_M_CYCLES: u32 = 0x8003;
+
+/// How long the DIV reset holds the divider at zero in that HALT. Those ROMs
+/// all switch with interrupts disabled; I know of no hardware result for a
+/// switch with them enabled.
+const DIVIDER_HELD_M_CYCLES: u32 = 2;
+
+/// Dots the PPU loses, at the start of that HALT, in a switch back to
+/// normal speed. It can leave the PPU on an odd dot against the CPU, as the
+/// AGE test ROM `spsw-mode0` saw on a CPU CGB B, C and E.
+const NORMAL_SPEED_LOST_DOTS: u32 = 7;
 
 /// The CGB-only machine state.
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -241,7 +255,31 @@ impl GameBoyState {
         true
     }
 
-    /// Acts on a STOP the CPU has just executed (SameBoy `stop`).
+    /// Whether a STOP now would go straight on instead of entering STOP mode:
+    /// a selected button is held, or a CGB speed switch is armed.
+    fn stop_ends_at_once(&self) -> bool {
+        self.joypad.any_selected_pressed()
+            || self
+                .cgb
+                .as_ref()
+                .is_some_and(|cgb| cgb.cgb_mode && cgb.speed_switch_armed)
+    }
+
+    /// Runs the m-cycle after the one in which the CPU decoded a STOP, when
+    /// the STOP takes effect. With an interrupt pending and no STOP mode to
+    /// enter, the CPU runs on through it.
+    #[cold]
+    pub(crate) fn service_stop(&mut self, ppu_took_write: bool, oam_took_access: bool) {
+        // What the CPU saw as it decoded the STOP, and made it one byte long.
+        let interrupt_pending = self.cpu.irq_pending != 0;
+        let runs_on = interrupt_pending && self.stop_ends_at_once();
+        self.cpu.stopped = !runs_on;
+        self.service_cpu(ppu_took_write, oam_took_access);
+        self.cpu.stopped &= runs_on;
+        self.handle_stop(interrupt_pending);
+    }
+
+    /// Acts on a STOP (Pan Docs, "Using the STOP Instruction").
     ///
     /// - A selected button already held: STOP exits at once.
     /// - Otherwise DIV resets and the machine enters STOP mode, unless
@@ -249,19 +287,13 @@ impl GameBoyState {
     ///   exits at once.
     /// - Exiting at once with no interrupt pending leaves the CPU in
     ///   HALT; after a speed switch that HALT ends by itself after
-    ///   `$20008` CPU cycles if no interrupt ends it first.
-    pub(crate) fn handle_stop(&mut self) {
-        self.cpu.stopped = false;
+    ///   [`SPEED_SWITCH_HALT_M_CYCLES`] if no interrupt ends it first.
+    fn handle_stop(&mut self, interrupt_pending: bool) {
         let exit_by_joypad = self.joypad.any_selected_pressed();
-        let interrupt_pending = self.if_reg & self.ie_reg & 0x1F != 0;
-        let speed_switch = !exit_by_joypad
-            && self
-                .cgb
-                .as_ref()
-                .is_some_and(|cgb| cgb.cgb_mode && cgb.speed_switch_armed);
+        let speed_switch = !exit_by_joypad && self.stop_ends_at_once();
 
         if !exit_by_joypad {
-            self.timer.write_div();
+            self.reset_divider_for_stop(speed_switch);
         }
         if speed_switch && let Some(cgb) = self.cgb.as_mut() {
             cgb.double_speed = !cgb.double_speed;
@@ -281,6 +313,38 @@ impl GameBoyState {
         } else {
             self.dmg_stop_mode = true;
         }
+    }
+
+    /// Resets DIV as STOP does.
+    ///
+    /// In a speed switch a TIMA on the 262144 Hz clock counts one m-cycle
+    /// further before the reset than one on the 4096 Hz clock. The AGE test
+    /// ROMs `spsw-tima` show it on a CPU CGB B, C and E alike. On a B or C
+    /// the two clocks between do so too; this is an E.
+    fn reset_divider_for_stop(&mut self, speed_switch: bool) {
+        if speed_switch && self.timer.tac & 7 == 5 {
+            self.timer.tick_m();
+        }
+        self.timer.write_div();
+    }
+
+    /// What a speed switch holds back in this m-cycle: whether DIV stays at
+    /// zero, and how many dots the PPU loses.
+    pub(crate) fn speed_switch_hold(&self) -> (bool, u32) {
+        let Some(cgb) = &self.cgb else {
+            return (false, 0);
+        };
+        let left = cgb.speed_switch_halt;
+        if left == 0 {
+            return (false, 0);
+        }
+        let m_cycles = SPEED_SWITCH_HALT_M_CYCLES.saturating_sub(left + 1);
+        let lost_dots = if cgb.double_speed {
+            0
+        } else {
+            NORMAL_SPEED_LOST_DOTS.saturating_sub(4 * m_cycles).min(4)
+        };
+        (m_cycles < DIVIDER_HELD_M_CYCLES, lost_dots)
     }
 
     /// Whether the machine is in STOP mode.
